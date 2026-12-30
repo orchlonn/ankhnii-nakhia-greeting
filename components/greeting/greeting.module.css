@@ -1,0 +1,334 @@
+/*
+ * The stage has three phases, set by scene.ts as data-phase:
+ *   sealed   the envelope floats, the card is hidden
+ *   opening  the scene is moving the card out of the envelope
+ *   open     the card lies on the page, the envelope is gone
+ *
+ * Everything sits in one stack: the envelope's back, the card, the envelope's
+ * front, the seal. That lets the card slide out without moving in the DOM.
+ */
+.stage {
+  position: relative;
+  isolation: isolate;
+  min-height: 100dvh;
+  -webkit-tap-highlight-color: transparent;
+}
+.stage[data-phase="sealed"] {
+  cursor: pointer;
+}
+.stage[data-phase="opening"] {
+  touch-action: none;
+}
+
+/* lvh, so the sky is not painted again when a phone's address bar hides. */
+.sky {
+  position: fixed;
+  inset: 0 0 auto;
+  width: 100%;
+  height: 100lvh;
+  pointer-events: none;
+}
+.glitter {
+  z-index: 6;
+}
+
+/* ---- the card ---- */
+
+.slot {
+  position: relative;
+  z-index: 2;
+  /* The page that makes cards sets these to keep its panel off the card. */
+  padding-inline-end: var(--card-inset-end, 0px);
+  padding-block-end: var(--card-inset-bottom, 0px);
+}
+.counter {
+  display: grid;
+  place-items: center;
+  min-height: calc(100dvh - var(--card-inset-bottom, 0px));
+  padding: calc(18px + env(safe-area-inset-top)) 14px calc(18px + env(safe-area-inset-bottom));
+  perspective: 1400px;
+}
+.stage[data-phase="sealed"] .slot {
+  visibility: hidden;
+}
+.stage[data-phase="opening"] :is(.slot, .counter, .card) {
+  will-change: transform;
+}
+
+.card {
+  position: relative;
+  width: min(620px, 100%);
+  container-type: inline-size;
+  border-radius: 5px;
+  outline: none;
+  color: var(--color-pearl);
+  text-align: center;
+  background: radial-gradient(90% 60% at 50% 26%, var(--color-sapphire-light), var(--color-sapphire) 52%, var(--color-sapphire-deep));
+  box-shadow:
+    0 0 0 1px var(--color-foil),
+    0 1px 0 2px var(--color-bronze),
+    0 40px 90px -20px rgb(1 3 15 / 0.87),
+    0 0 90px rgb(228 184 90 / 0.18);
+}
+.stage[data-phase="opening"] .card {
+  transform-origin: 0 0;
+}
+.stage[data-phase="open"] .card {
+  will-change: transform;
+}
+
+.well {
+  position: absolute;
+  inset: 36px;
+  overflow: hidden;
+}
+.well canvas {
+  position: absolute;
+  inset-block-start: 27cqi;
+  left: 50%;
+  width: 112cqi;
+  height: 112cqi;
+  margin: -56cqi 0 0 -56cqi;
+}
+.frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.text {
+  position: relative;
+  padding: clamp(52px, 11cqi, 66px) clamp(46px, 13cqi, 84px) clamp(54px, 11cqi, 64px);
+}
+.lockup {
+  display: block;
+  width: 100%;
+  max-width: clamp(270px, 54vh, 440px);
+  margin: 0 auto;
+  overflow: visible;
+}
+.aside {
+  margin-block-start: clamp(12px, 3.4cqi, 22px);
+  font-size: clamp(17px, 3.2cqi, 19px);
+  font-style: italic;
+  color: var(--color-mist);
+  text-wrap: balance;
+}
+.partner {
+  margin-block-start: 2px;
+  font: 400 clamp(25px, 6cqi, 37px) / 1.14 var(--font-caps);
+  color: var(--color-foil);
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.lockup + .partner {
+  margin-block-start: clamp(14px, 4cqi, 26px);
+}
+.wish {
+  margin-block-start: clamp(12px, 3cqi, 18px);
+  font-size: clamp(17px, 3.3cqi, 20px);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  white-space: pre-line;
+}
+/* Browsers only balance a few lines, and a narrow card has more. */
+@container (max-width: 480px) {
+  .wish {
+    text-wrap: pretty;
+  }
+}
+.close {
+  margin-block-start: clamp(14px, 3.4cqi, 22px);
+}
+.from {
+  font: 400 clamp(20px, 4.2cqi, 25px) / 1.25 var(--font-caps);
+  color: var(--color-foil);
+  overflow-wrap: anywhere;
+}
+.sign {
+  font-size: 17px;
+  color: var(--color-mist);
+  overflow-wrap: anywhere;
+}
+
+/* A laptop screen: tighten the card so all of it shows at once. */
+@media (min-width: 620px) and (max-height: 760px) {
+  .text {
+    padding-block: 52px 48px;
+  }
+  .partner {
+    font-size: 30px;
+  }
+  .wish {
+    margin-block-start: 10px;
+    font-size: 18px;
+    line-height: 1.42;
+  }
+  .aside {
+    margin-block-start: 10px;
+    font-size: 17px;
+  }
+}
+
+/* ---- the envelope ---- */
+
+.layer {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding-block-end: 5vh;
+  /* A falling envelope must not make the page scroll. */
+  overflow: clip;
+  pointer-events: none;
+}
+.stage[data-phase="open"] .layer {
+  visibility: hidden;
+}
+.backLayer,
+.flapLayer[data-open] {
+  z-index: 1;
+}
+.pocketLayer {
+  z-index: 3;
+}
+.flapLayer {
+  z-index: 4;
+}
+.sealLayer {
+  z-index: 5;
+}
+
+.envelope {
+  grid-area: 1 / 1;
+  position: relative;
+  width: min(440px, 86vw);
+  aspect-ratio: 3 / 2;
+  container-type: inline-size;
+  perspective: 1100px;
+}
+.envelope svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.shade {
+  position: absolute;
+  inset: auto 4% -9%;
+  height: 16%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(1 3 15 / 0.8), rgb(1 3 15 / 0));
+}
+.flap {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 0;
+}
+.address {
+  position: absolute;
+  inset: auto 7% 5.5%;
+  font: 400 var(--size) / 1.1 var(--font-caps);
+  color: var(--color-ink);
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.seal {
+  position: absolute;
+  left: 50%;
+  top: 60.5%;
+  width: 23%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.seal:focus-visible {
+  outline: 3px solid var(--color-candle);
+  outline-offset: 3px;
+}
+.stage:not([data-phase="sealed"]) .seal {
+  pointer-events: none;
+  outline: none;
+}
+.initial {
+  font: 400 43px var(--font-caps);
+  text-anchor: middle;
+}
+.tap {
+  grid-area: 1 / 1;
+  translate: 0 calc(min(440px, 86vw) / 3 + 58px);
+  font-size: 20px;
+  font-style: italic;
+  color: var(--color-candle);
+  text-shadow: 0 1px 10px var(--color-night);
+  transition: opacity 400ms var(--ease-out-strong);
+}
+.stage:not([data-phase="sealed"]) .tap {
+  opacity: 0;
+}
+
+.hint {
+  position: fixed;
+  z-index: 3;
+  inset: auto 0 calc(14px + env(safe-area-inset-bottom));
+  font-style: italic;
+  text-align: center;
+  color: var(--color-candle);
+  text-shadow: 0 1px 8px var(--color-night), 0 0 3px var(--color-night);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1s var(--ease-out-strong);
+}
+.stage[data-hint] .hint {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .stage[data-phase="sealed"] .envelope {
+    animation: float 5s ease-in-out infinite;
+  }
+  .stage[data-phase="open"] .well canvas {
+    animation: turn 260s linear infinite;
+  }
+  .stage[data-phase="open"] .well canvas + canvas {
+    animation-duration: 200s;
+    animation-direction: reverse;
+  }
+  .seal svg {
+    transition: scale 200ms var(--ease-out-strong);
+  }
+  @media (hover: hover) {
+    .stage[data-phase="sealed"]:hover .seal svg {
+      scale: 1.04;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stage[data-phase="open"] .card {
+    animation: appear 300ms var(--ease-out-strong);
+  }
+}
+@keyframes float {
+  from, to {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -9px;
+  }
+}
+@keyframes turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}

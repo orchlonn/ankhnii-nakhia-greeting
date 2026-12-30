@@ -1,26 +1,41 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme static {
+  --color-night: #060b26;
+  --color-sapphire-light: #2446a6;
+  --color-sapphire: #152a78;
+  --color-sapphire-deep: #0c1950;
+  --color-foil: #fbe7ad;
+  --color-bronze: #8a6022;
+  --color-pearl: #f5eedd;
+  --color-mist: #dfe3f6;
+  --color-candle: #fff6df;
+  --color-ink: #1b2f7d;
+  --color-ink-deep: #14225c;
+  --color-ink-soft: #4b5483;
+  --color-paper: #fffaf0;
+  --color-paper-shade: #e9e2cf;
+  --color-garnet: #8d1730;
+
+  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+@theme inline static {
+  --font-text: var(--font-garamond), Georgia, serif;
+  --font-caps: var(--font-forum), var(--font-garamond), Georgia, serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  min-height: 100%;
+  background-color: var(--color-night);
+  /* The sky's colours, for the moment before the sky itself is painted. */
+  background-image: linear-gradient(#050920, #0b1648 34%, #1c3388 62%, #51508a 76%, #b98a72 85%, #f0c27a);
+  background-attachment: fixed;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  overflow-x: clip;
+  color: var(--color-pearl);
+  color-scheme: dark;
+  font: 500 18px / 1.5 var(--font-text);
 }
