@@ -20,7 +20,7 @@ export const WISHES = {
 /** What the card says when its link carries no words of its own. */
 export const DEFAULT_GREETING: Greeting = {
   to: "",
-  from: "",
+  from: "Ankhnii Nakhia LLC",
   sign: "",
   wish: WISHES.Warm,
 };
