@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useImperativeHandle, useRef, type CSSProperties, type Ref } from "react";
+import { useEffect, useImperativeHandle, useRef, type Ref } from "react";
 import type { Greeting } from "@/lib/greeting";
-import { EnvelopeBack, EnvelopeFlap, EnvelopePocket, FlapShadow, Lockup, WaxSeal } from "./artwork";
+import { Address, EnvelopeBack, EnvelopeFlap, EnvelopePocket, FlapShadow, Lockup, WaxSeal } from "./artwork";
 import { createScene, type Scene } from "./scene";
 import styles from "./greeting.module.css";
 
@@ -29,10 +29,7 @@ export function GreetingCard({ greeting, ref }: Props) {
   }), []);
 
   const { to, from, sign, wish } = greeting;
-  const address = to || "To our partners";
   const initial = ([...from.trim()][0] ?? "27").toUpperCase();
-  // Long names are set smaller, as a share of the envelope's width.
-  const addressSize = Math.min(5.4, Math.max(3.8, 165 / address.length));
 
   return (
     // data-phase belongs to the scene after mount, so it never changes here.
@@ -83,9 +80,7 @@ export function GreetingCard({ greeting, ref }: Props) {
       </div>
       <div className={`${styles.layer} ${styles.sealLayer}`}>
         <div className={styles.envelope} data-envelope="">
-          <p className={styles.address} style={{ "--size": `${addressSize}cqi` } as CSSProperties}>
-            {address}
-          </p>
+          <Address to={to} />
         </div>
         <div className={styles.envelope} data-envelope="">
           <button type="button" className={styles.seal} data-part="seal" aria-label="Open your New Year letter">

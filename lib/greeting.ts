@@ -47,6 +47,38 @@ export function readGreeting(query: Query): Greeting {
   return greeting;
 }
 
+/** Pages and files that already live at the top of the site. */
+const TAKEN = new Set(["make", "send", "icon.svg", "favicon.ico", "robots.txt", "sitemap.xml"]);
+
+/**
+ * A company name as the last part of an address: "Coca-Cola Mongolia" becomes
+ * "Coca-Cola_Mongolia". `readCompany` turns it back, so nothing is stored.
+ */
+export function companySlug(name: string): string {
+  // A slash would split the address, so a look-alike stands in for it.
+  let slug = name.trim().replace(/[\s_]+/g, "_").replaceAll("/", "\u2215");
+  if (TAKEN.has(slug.toLowerCase())) slug = `_${slug}`;
+  // Chat apps leave a closing "." or ")" out of a link. A final "_" keeps it in.
+  if (!/[\p{L}\p{N}]$/u.test(slug)) slug += "_";
+  return encodeURIComponent(slug);
+}
+
+export function readCompany(slug: string): string {
+  let name = slug;
+  try {
+    name = decodeURIComponent(slug);
+  } catch {
+    // Not a link we made. Show it as it is.
+  }
+  return name.replaceAll("_", " ").replaceAll("\u2215", "/").trim().slice(0, MAX_LENGTH.to);
+}
+
+/** The address of a card, holding only the words that differ from the default. */
+export function greetingPath({ to, ...words }: Greeting): string {
+  const company = to.trim() && companySlug(to);
+  return `/${company}${greetingQuery({ ...words, to: "" })}`;
+}
+
 /** The query string for a card, holding only what differs from the default. */
 export function greetingQuery(greeting: Greeting): string {
   const query = new URLSearchParams();

@@ -237,13 +237,16 @@
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
-.seal {
+.seal,
+.stillSeal {
   position: absolute;
   left: 50%;
   top: 60.5%;
   width: 23%;
   aspect-ratio: 1;
   translate: -50% -50%;
+}
+.seal {
   border-radius: 50%;
   cursor: pointer;
   pointer-events: auto;

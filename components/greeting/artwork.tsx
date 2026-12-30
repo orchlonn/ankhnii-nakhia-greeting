@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { HAPPY_NEW_YEAR, YEAR_2027 } from "./lettering";
 import styles from "./greeting.module.css";
 
@@ -165,5 +166,33 @@ export function WaxSeal({ initial }: { initial: string }) {
         <use href="#stamp" />
       </svg>
     </>
+  );
+}
+
+export function Address({ to }: { to: string }) {
+  const address = to || "To our partners";
+  // Long names are set smaller, as a share of the envelope's width.
+  const size = Math.min(5.4, Math.max(3.8, 165 / address.length));
+  return (
+    <p className={styles.address} style={{ "--size": `${size}cqi` } as CSSProperties}>
+      {address}
+    </p>
+  );
+}
+
+/** A sealed envelope that stays put, to show how a name will look on it. */
+export function StillEnvelope({ to }: { to: string }) {
+  return (
+    <div className={styles.envelope}>
+      <span className={styles.shade} />
+      <EnvelopeBack />
+      <EnvelopePocket />
+      <FlapShadow />
+      <EnvelopeFlap />
+      <Address to={to} />
+      <div className={styles.stillSeal}>
+        <WaxSeal initial="27" />
+      </div>
+    </div>
   );
 }

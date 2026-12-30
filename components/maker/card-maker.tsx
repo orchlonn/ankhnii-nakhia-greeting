@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { GreetingCard, type GreetingCardHandle } from "@/components/greeting/greeting-card";
-import { greetingQuery, MAX_LENGTH, WISHES, type Greeting } from "@/lib/greeting";
+import { greetingPath, greetingQuery, MAX_LENGTH, WISHES, type Greeting } from "@/lib/greeting";
 import styles from "./card-maker.module.css";
 
 type Notice = { text: string; link?: string };
@@ -69,7 +69,7 @@ export function CardMaker({ initial }: { initial: Greeting }) {
       fromField.current?.focus();
       return;
     }
-    const link = `${location.origin}/${greetingQuery(greeting)}`;
+    const link = location.origin + greetingPath(greeting);
     try {
       await navigator.clipboard.writeText(link);
       setNotice({ text: "Card link copied" });
